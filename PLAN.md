@@ -55,15 +55,16 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] `[Sn]` tags become links; Sources list at the bottom
 - [x] FAQPage JSON-LD built from the same FAQ data as the visible page (plus an Article block)
 - [x] Standalone HTML file opens correctly in a browser (checked with a screenshot)
-- [ ] 💾 Commit: "Add build step"
+- [x] 💾 Commit: "Add build step"
 
 ## Block 5 — Step ⑤ Checker (`rules.js`)
 
-- [ ] `rules.js`: constants at the top, 8 rules, weights total 100, on/off list at the bottom
-- [ ] `checker.js`: runs the rules, returns score, per-rule result and unsourced claims
-- [ ] `tests/`: a good sample page and a bad sample page
-- [ ] `npm test` passes
-- [ ] Practice: change a threshold, a weight and the hype list; add one new rule; tests still make sense
+- [x] `rules.js`: constants at the top, 8 rules, weights total 100, on/off list at the bottom
+- [x] `checker.js`: reads the finished HTML, runs the rules, returns score, per-rule result and unsourced claims
+- [x] `tests/`: a good sample page (100/100) and a bad sample page (0/100)
+- [x] `npm test` passes (9 tests)
+- [x] Rehearsed by Claude: changed a threshold, the hype list, switched a rule off, added a new rule; then restored
+- [ ] Kaushal practises the same changes himself (also in Block 12)
 - [ ] 💾 Commit: "Add checker and rules"
 
 ## Block 6 — API

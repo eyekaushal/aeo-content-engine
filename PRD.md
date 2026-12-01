@@ -57,7 +57,7 @@ Details:
 - **Code checks the AI's facts:** a fact is dropped if it points to a source that does not exist, or if it contains a number that is not on that source page. Dropped facts are shown to the user. Source tags that point to an unknown source are removed, so the checker flags those sentences.
 - **Missing info:** the writer lists what a buyer would want that the facts do not cover (for example a price). These are shown as "needs input from the brand", never guessed.
 - **Build:** the FAQ in the JSON-LD is built from the same FAQ data as the visible page, so they match by construction. The page gets two schema blocks: `Article` (headline, date, brand, source URLs) and `FAQPage`. **No `Product` schema is generated**: it needs a real price and availability, and the tool will not put a value in schema that it cannot tie to a source. Product schema is a hand-edit job when the facts are confirmed.
-- **Check:** reads the finished page (its text and its JSON-LD), not the LLM's raw answer.
+- **Check:** reads the finished HTML page (its headings, sentences, FAQ, date and JSON-LD), not the LLM's raw answer. `server/checker.js` reads the page; `rules.js` holds the rules and has no other code in it. Each rule gives all its points or none.
 
 ## 5. Checker rules
 
@@ -65,10 +65,10 @@ All in one file, `rules.js`, at the repo root. Names and weights come from `RESE
 
 | Rule | Lever | Weight | Passes when |
 |---|---|---|---|
-| `answer_first` | L1 | 20 | A direct answer that names the brand appears in the first ~150 words |
+| `answer_first` | L1 | 20 | The text before the first H2 has 20+ words, and within the first 150 words it names the brand and reuses at least 2 key words from the question |
 | `claims_have_sources` | L2 | 20 | Every sentence with a factual claim (numbers, prices, origins, named facts) has a `[Sn]` tag. Failing sentences are listed as "unsourced claims" |
 | `no_vague_claims` | L3 | 10 | No words from the hype list ("world-class", "cutting-edge", "next-gen", "revolutionary"…) |
-| `question_headings` | L4 | 10 | One H1; at least half of the H2s are questions |
+| `question_headings` | L4 | 10 | One H1; no skipped heading levels; at least half of the H2s are questions (the "FAQ" and "Sources" headings are not counted) |
 | `has_faq` | L4 | 10 | FAQ section with 3 or more Q&A pairs |
 | `has_updated_date` | L5 | 10 | Visible "Last updated" date within the last 12 months |
 | `schema_valid` | L6 | 10 | JSON-LD parses and has an allowed `@type` (FAQPage / Product / Article) |
@@ -83,7 +83,10 @@ Weights total 100. Crawl access and earned media are off-page, so they are not r
 - adding a rule = one function + one line;
 - `npm test` proves a change worked (a good sample page and a bad one).
 
-Known limit: `claims_have_sources` finds "claim sentences" with simple patterns (digits, currency, units, percentages). It can miss a claim with no number in it. This is stated in the README and `NOTES.md`.
+Known limits (to be stated in the README and `NOTES.md`):
+- `claims_have_sources` finds "claim sentences" with simple patterns (a number, a price or percentage, a name in the middle of a sentence). It can miss a claim that has none of these, and it cannot tell whether a tagged sentence is actually true to its source (for example an added word like "directly").
+- `answer_first` checks that the opening names the brand and reuses key words from the question. It cannot judge whether the answer is a good one.
+- Sentence splitting is simple; an unusual abbreviation can split a sentence in the wrong place.
 
 ## 6. User interface
 

@@ -1,6 +1,8 @@
 // The two prompts sent to the AI model. Kept in one file so the wording is easy to read and change.
 // The prompts follow the levers in RESEARCH.md: answer first, sourced facts, no hype, question headings, FAQ.
 
+import { HYPE_WORDS } from "../rules.js"; // the same hype list the checker uses, so writer and checker agree
+
 // Prompt for step ② EXTRACT: pull facts out of the fetched pages.
 // `sources` is a list of { id, url, title, text }.
 export function extractPrompt(brand, question, sources) {
@@ -54,7 +56,7 @@ Rules:
    If a sentence uses facts from two sources, add both tags: "[S1][S2]".
 3. "answer": 2 to 3 sentences that answer the buyer question directly. The first sentence must name the brand. A reader should get the answer without reading further.
 4. Do not claim the brand is "the best". Say what the brand offers for this need and who it suits, based on the facts.
-5. No hype words (for example: world-class, best-in-class, cutting-edge, next-gen, revolutionary, premium, unmatched, finest). Use concrete facts instead.
+5. No hype words. Never use any of these: ${HYPE_WORDS.join(", ")}. Use concrete facts instead.
 6. Write sentences that still make sense when quoted alone: name the brand or product instead of saying "it" or "they".
 7. "sections": 3 or 4 sections. Every heading is a question a real buyer would ask, ending with "?". Each section has 1 or 2 short paragraphs.
 8. "faq": 3 to 5 questions with short answers (1 to 2 sentences each). Do not repeat the section headings.

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hilltop Roasters coffee</title>
+<!-- BAD: this schema is broken JSON (a comma is missing) -->
+<script type="application/ld+json">
+{ "@context": "https://schema.org" "@type": "FAQPage" }
+</script>
+<!-- BAD: this FAQ is in the schema but not on the visible page -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Do you ship abroad?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, we ship to 40 countries." }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<article>
+    <!-- BAD: two H1 headings -->
+    <h1>Welcome to our coffee world</h1>
+    <h1>Which espresso blend is good for home baristas?</h1>
+
+    <!-- BAD: the date is more than 12 months old -->
+    <p class="updated">Last updated: 3 March 2024</p>
+
+    <!-- BAD: no answer here; the brand is not named and the question is not answered -->
+    <p>Coffee is a journey.</p>
+
+    <!-- BAD: headings are statements, not questions -->
+    <h2>Our story</h2>
+    <!-- BAD: hype words, and facts with no source -->
+    <p>We make world-class, cutting-edge coffee. Our Morning Blend costs Rs. 550 for 250 g. The beans are grown in Chikmagalur at 1,200 metres.</p>
+
+    <h2>Our products</h2>
+    <p>The Morning Blend is 70% Arabica and 30% Robusta [S1].</p>
+
+    <!-- BAD: only one FAQ pair -->
+    <h2>FAQ</h2>
+    <h3>Where are you based?</h3>
+    <p>We are based in Indore.</p>
+</article>
+</body>
+</html>
