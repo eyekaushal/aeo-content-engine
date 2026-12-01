@@ -52,7 +52,10 @@ OUTPUT: page (HTML, Markdown, JSON-LD) + score report
 Details:
 
 - **Fetch:** only `http`/`https` URLs, a timeout, and a size limit. One bad URL does not stop the run; it is reported and the rest continue. If no URL works, the run stops with a clear message.
+- **Fetch (politeness):** URLs are fetched one at a time; a "too many requests" answer gets one retry. The tool identifies itself honestly and does not pretend to be a browser, so some sites may refuse it.
 - **Extract and Write:** the LLM is asked to answer in JSON (title, short answer, sections, FAQ pairs) so code can build the page reliably. If the JSON is broken, retry once, then show an error.
+- **Code checks the AI's facts:** a fact is dropped if it points to a source that does not exist, or if it contains a number that is not on that source page. Dropped facts are shown to the user. Source tags that point to an unknown source are removed, so the checker flags those sentences.
+- **Missing info:** the writer lists what a buyer would want that the facts do not cover (for example a price). These are shown as "needs input from the brand", never guessed.
 - **Build:** the FAQ in the JSON-LD is built from the same FAQ data as the visible page, so they match by construction.
 - **Check:** reads the finished page (its text and its JSON-LD), not the LLM's raw answer.
 
@@ -102,7 +105,7 @@ One page, no login.
 |---|---|---|
 | Language | JavaScript (Node 20, ES modules) | Kaushal must explain every line; no TypeScript |
 | Backend | Express | Small and well known |
-| LLM | Google Gemini API, free tier (model name set in `.env`) | Free, no card. Call lives in one file so a Groq fallback can be added later |
+| LLM | Google Gemini API, free tier. Tries `gemini-2.5-flash`, then `gemini-flash-lite-latest` (list in `server/llm.js`, can be overridden in `.env`) | Free, no card. The newer Flash models were overloaded on the free tier when tested (1 Dec 2026), so the tool uses the ones that answer reliably and falls back automatically |
 | Page cleaning | cheerio | Strip nav/scripts and read text from fetched HTML |
 | Frontend | React + Vite, kept small (a few components) | Kaushal's choice; no heavy React |
 | Tests | Node's built-in test runner (`node --test`) | No extra dependency |

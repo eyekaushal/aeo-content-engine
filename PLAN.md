@@ -27,24 +27,25 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Kaushal creates `.env` and puts the Gemini key in it (tested: key works)
 - [x] Express server starts and answers a health check
 - [x] Folder layout from `PRD.md` §8 (`server/`, `tests/`, `pages/`, `audit/`; each file is added in its own block)
-- [ ] 💾 Commit: "Scaffold project"
+- [x] 💾 Commit: "Scaffold project"
 
 ## Block 2 — Step ① Fetch
 
-- [ ] `fetchPage.js`: download a URL with a timeout and size limit
-- [ ] Strip nav, scripts, styles; keep clean text and the page title
-- [ ] Bad URL or failed fetch gives a clear error, does not crash
-- [ ] Tried on 2–3 real Siolim URLs
+- [x] `fetchPage.js`: download a URL with a timeout and size limit
+- [x] Strip nav, scripts, styles; keep clean text and the page title
+- [x] Bad URL or failed fetch gives a clear error, does not crash
+- [x] Tried on real Siolim URLs: `/pages/farms` and `/pages/about` work
+- [ ] Siolim `/products/...` pages: site answered 429 (too many requests) during testing — re-test later, decide on a fallback if it stays blocked
 - [ ] 💾 Commit: "Add fetch step"
 
 ## Block 3 — Steps ② Extract and ③ Write (the LLM part)
 
-- [ ] `llm.js`: one function that calls Gemini and returns JSON
-- [ ] `prompts.js`: extract prompt and write prompt
-- [ ] `extractFacts.js`: source text → numbered facts tied to `[S1]`, `[S2]`…
-- [ ] `writePage.js`: brand + question + facts → page content (title, answer, sections, FAQ)
-- [ ] Broken JSON from the model: retry once, then a clear error
-- [ ] Tried on a real question; facts and page look right
+- [x] `llm.js`: one function that calls Gemini and returns JSON (tries `gemini-2.5-flash`, then `gemini-flash-lite-latest`)
+- [x] `prompts.js`: extract prompt and write prompt
+- [x] `extractFacts.js`: source text → facts tied to `[S1]`, `[S2]`…; code drops any fact whose numbers are not on its source page
+- [x] `writePage.js`: brand + question + facts → page content (title, answer, sections, FAQ, missing info)
+- [x] Broken JSON from the model: retry once, then a clear error
+- [x] Tried on a real question (direct-trade, 2 Siolim pages): 32 facts, page in about 20 seconds
 - [ ] 💾 Commit: "Add extract and write steps"
 
 ## Block 4 — Step ④ Build
