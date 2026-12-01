@@ -56,7 +56,7 @@ Details:
 - **Extract and Write:** the LLM is asked to answer in JSON (title, short answer, sections, FAQ pairs) so code can build the page reliably. If the JSON is broken, retry once, then show an error.
 - **Code checks the AI's facts:** a fact is dropped if it points to a source that does not exist, or if it contains a number that is not on that source page. Dropped facts are shown to the user. Source tags that point to an unknown source are removed, so the checker flags those sentences.
 - **Missing info:** the writer lists what a buyer would want that the facts do not cover (for example a price). These are shown as "needs input from the brand", never guessed.
-- **Build:** the FAQ in the JSON-LD is built from the same FAQ data as the visible page, so they match by construction.
+- **Build:** the FAQ in the JSON-LD is built from the same FAQ data as the visible page, so they match by construction. The page gets two schema blocks: `Article` (headline, date, brand, source URLs) and `FAQPage`. **No `Product` schema is generated**: it needs a real price and availability, and the tool will not put a value in schema that it cannot tie to a source. Product schema is a hand-edit job when the facts are confirmed.
 - **Check:** reads the finished page (its text and its JSON-LD), not the LLM's raw answer.
 
 ## 5. Checker rules

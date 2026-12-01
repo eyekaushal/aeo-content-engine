@@ -36,7 +36,7 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Bad URL or failed fetch gives a clear error, does not crash
 - [x] Tried on real Siolim URLs: `/pages/farms` and `/pages/about` work
 - [ ] Siolim `/products/...` pages: site answered 429 (too many requests) during testing — re-test later, decide on a fallback if it stays blocked
-- [ ] 💾 Commit: "Add fetch step"
+- [x] 💾 Commit: "Add fetch step" (committed together as "Add fetch, extract and write steps")
 
 ## Block 3 — Steps ② Extract and ③ Write (the LLM part)
 
@@ -46,15 +46,15 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] `writePage.js`: brand + question + facts → page content (title, answer, sections, FAQ, missing info)
 - [x] Broken JSON from the model: retry once, then a clear error
 - [x] Tried on a real question (direct-trade, 2 Siolim pages): 32 facts, page in about 20 seconds
-- [ ] 💾 Commit: "Add extract and write steps"
+- [x] 💾 Commit: "Add extract and write steps" (committed together as "Add fetch, extract and write steps")
 
 ## Block 4 — Step ④ Build
 
-- [ ] `buildPage.js`: page content → HTML and Markdown
-- [ ] "Last updated" date added
-- [ ] `[Sn]` tags become links; Sources list at the bottom
-- [ ] FAQPage JSON-LD built from the same FAQ data as the visible page
-- [ ] Standalone HTML file opens correctly in a browser
+- [x] `buildPage.js`: page content → HTML and Markdown
+- [x] "Last updated" date added
+- [x] `[Sn]` tags become links; Sources list at the bottom
+- [x] FAQPage JSON-LD built from the same FAQ data as the visible page (plus an Article block)
+- [x] Standalone HTML file opens correctly in a browser (checked with a screenshot)
 - [ ] 💾 Commit: "Add build step"
 
 ## Block 5 — Step ⑤ Checker (`rules.js`)
