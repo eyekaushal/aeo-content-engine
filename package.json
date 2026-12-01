@@ -1,0 +1,20 @@
+{
+  "name": "aeo-content-engine",
+  "version": "1.0.0",
+  "description": "Turns a brand, a buyer question and a few source URLs into an AEO-ready page, then scores it with plain-code rules.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "node --watch server/index.js",
+    "start": "node server/index.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  }
+}
