@@ -114,7 +114,7 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Tests now 35
 - [x] Third-brand test by Kaushal (a physiotherapy clinic): "Dr." split sentences in two and caused 9 false "unsupported" flags; a brand name containing "Best" failed the hype rule; a slow home page timed out at 10 s. Fixed: short forms in the splitter (and the initials rule, which had never worked), brand name removed before the hype check, 25 s timeout with one retry
 - [x] Clinic re-run with the short brand name: all 3 pages read, score 98, fees/address/phone listed as missing. Tests now 38
-- [ ] Headless browser on Render's free tier: not yet tested (Block 8)
+- [x] Headless browser on Render's free tier: works (Odika product page read, about 28 seconds)
 - [ ] More brands and site types (WordPress, Hindi, SaaS, one-page site)
 - [ ] Decide: keep weights from `RESEARCH.md`, or move points to the content rules
 - [ ] Decide: add Groq as a second free AI provider
@@ -123,9 +123,9 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 
 ## Block 8 — Deploy
 
-- [ ] Render web service connected to the GitHub repo
-- [ ] Gemini key set as an environment variable on Render
-- [ ] Live URL opens and a full run works
+- [x] Render web service connected to the GitHub repo
+- [x] Gemini key set as an environment variable on Render
+- [x] Live URL opens and a full run works: https://aeo-content-engine.onrender.com (Siolim example, 100/100, about 52 seconds)
 - [ ] Tested live with a question we have never tried
 - [ ] 💾 Commit: "Deploy fixes" (only if needed)
 

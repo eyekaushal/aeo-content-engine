@@ -56,7 +56,7 @@ Details:
 - **Fetch:** only `http`/`https` URLs, a timeout, and a size limit. One bad URL does not stop the run; it is reported and the rest continue. If no URL works, the run stops with a clear message.
 - **Fetch works in three layers**, because sites are built differently:
   1. **Download** the page and read its visible text **plus the data embedded in the HTML as JSON** (`application/json` and `application/ld+json` blocks). Many storefronts keep product names, prices and descriptions there. Each object's fields are kept on one line so a price stays with its product; ids, links, emails and interface labels are skipped.
-  2. **Headless browser** (Puppeteer): if the download shows under 1,500 characters of visible text, the page is probably built by JavaScript, so it is opened in headless Chrome and read again. One page at a time; pictures and fonts are not loaded. Can be switched off with `USE_BROWSER=false`.
+  2. **Headless browser** (Puppeteer): if the download shows under 500 characters of visible text, the page is probably built by JavaScript, so it is opened in headless Chrome and read again. One page at a time; pictures and fonts are not loaded. Can be switched off with `USE_BROWSER=false`.
   3. **Paste box:** for a page the tool still cannot read, the user pastes the page's text into the form. The URL stays as the source, and the report says "text pasted by you".
   The report shows, for every source, how its text was obtained.
 - **The tool does not get around a site's refusal.** If a site answers 401, 403 or 429, the headless browser is *not* tried; the user is told to paste the text. The browser uses the same honest name as the plain download.
@@ -142,7 +142,7 @@ One page, no login.
 | Backend | Express | Small and well known |
 | LLM | Google Gemini API, free tier. Tries `gemini-2.5-flash`, then `gemini-3.5-flash-lite`, `gemini-3-flash-preview`, `gemini-3.5-flash` (list in `server/llm.js`, can be overridden in `.env`) | Free, no card. **Each free model has its own daily limit; `gemini-2.5-flash` allows only 20 requests a day (10 page runs).** Models are also often "busy". So the tool retries a busy model once and then falls back down the list |
 | Page cleaning | cheerio | Strip nav/scripts and read text from fetched HTML |
-| Headless browser | Puppeteer 24 (works on Node 20) | Reads pages that are built by JavaScript. Its Chrome is kept in `.cache/` inside the project (see `.puppeteerrc.cjs`) so Render can find it. **Not yet proven on Render's free tier (512 MB memory); must be tested at deploy** |
+| Headless browser | Puppeteer 24 (works on Node 20) | Reads pages that are built by JavaScript. Its Chrome is kept in `.cache/` inside the project (see `.puppeteerrc.cjs`) so Render can find it. Tested on Render's free tier (2 Dec 2026): it works, but one page takes about 30 seconds there, so it is only used for pages with almost no visible text |
 | Frontend | React + Vite, kept small (a few components) | Kaushal's choice; no heavy React |
 | Tests | Node's built-in test runner (`node --test`) | No extra dependency |
 | Hosting | Render, one free web service | Express serves the built React files, so one service is enough |
