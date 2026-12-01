@@ -12,3 +12,6 @@ client/dist/
 .DS_Store
 Untitled
 *.log
+
+# headless browser download (Puppeteer)
+.cache/

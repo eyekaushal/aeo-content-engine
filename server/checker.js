@@ -1,32 +1,20 @@
 // Step ⑤ CHECK — score a finished page against the rules in rules.js. Plain code, no AI.
 // This file does two jobs:
-//   1. readPage()  reads the HTML and collects what the rules need (headings, sentences, FAQ, date, schema)
-//   2. checkPage() runs every rule in rules.js and adds up the score
+//   1. readPage()  reads the HTML and collects what the rules need
+//                  (headings, sentences and the facts they cite, FAQ, date, schema, source URLs)
+//   2. checkPage() runs every rule and warning in rules.js and adds up the score
 // The rules themselves are NOT here. They are all in rules.js.
 
 import * as cheerio from "cheerio";
-import { RULES } from "../rules.js";
-
-// Squeezes all runs of spaces and line breaks into single spaces.
-function tidy(text) {
-  return text.replace(/\s+/g, " ").trim();
-}
-
-// Splits a paragraph into sentences.
-// It splits after . ! or ? when a capital letter follows, but not after an initial like "K.S. Vaidyanathan".
-function splitSentences(paragraph) {
-  return paragraph
-    .split(/(?<![A-Z])(?<=[.!?])\s+(?=[A-Z"“])/)
-    .map(tidy)
-    .filter(Boolean);
-}
+import { RULES, WARNINGS } from "../rules.js";
+import { tidy, removeTags, splitSentences } from "./text.js";
 
 // Finds the "Last updated" date on the page. Returns a Date, or null if there is none.
 function findUpdatedDate(root) {
   const match = tidy(root.text()).match(/last updated:?\s*([0-9A-Za-z ,/-]{6,30})/i);
   if (!match) return null;
 
-  // Try the readable text first ("1 December 2026"), trimming words off the end until it parses.
+  // Try the readable text ("1 December 2026"), trimming words off the end until it parses.
   const parts = match[1].split(" ");
   for (let count = Math.min(parts.length, 4); count >= 1; count--) {
     const date = new Date(parts.slice(0, count).join(" "));
@@ -35,8 +23,19 @@ function findUpdatedDate(root) {
   return null;
 }
 
+// Turns one piece of text into a sentence object: { id, text, factIds }.
+// "Founded in 1957 [F3][F4]." → { text: "Founded in 1957.", factIds: ["F3", "F4"] }
+function makeSentence(id, rawText) {
+  return {
+    id,
+    text: removeTags(rawText),
+    factIds: [...new Set((rawText.match(/\[F\d+\]/g) || []).map((tag) => tag.slice(1, -1)))],
+  };
+}
+
 // Reads the HTML and returns the `page` object that the rules use.
-export function readPage(html, brand, question, today = new Date()) {
+// `facts` is the list from the extract step: [{ id, source, type, fact }].
+export function readPage(html, brand, question, facts = [], today = new Date()) {
   const $ = cheerio.load(html);
 
   // The schema blocks, read before anything is removed.
@@ -52,13 +51,22 @@ export function readPage(html, brand, question, today = new Date()) {
 
   $("script, style, noscript").remove();
   const root = $("article").length ? $("article").first() : $("body");
+  const visibleText = tidy(root.text());
+
+  // Each source link remembers which facts it stands for (data-fact="F3 F4").
+  // Write that back into the text as [F3][F4], so each sentence carries its fact ids.
+  root.find("a[data-fact]").each((i, el) => {
+    const ids = $(el).attr("data-fact").split(/\s+/);
+    $(el).replaceWith(ids.map((id) => `[${id}]`).join(""));
+  });
 
   const h1s = [];
   const h2s = [];
   const headingLevels = [];
-  const introParts = []; // paragraphs between the H1 and the first H2
   const sentences = [];
+  const intro = []; // sentences between the H1 and the first H2
   const faq = [];
+  const sourceUrls = [];
 
   let currentH2 = ""; // the H2 we are currently under, lowercase
   let seenH2 = false;
@@ -81,18 +89,39 @@ export function readPage(html, brand, question, today = new Date()) {
 
     // From here on it is a paragraph or a list item.
     if (/^last updated/i.test(text)) return; // the date line is not content
-    if (/^(sources|references)$/.test(currentH2)) return; // the sources list is not content
-
-    if (!seenH2) introParts.push(text);
+    if ($(el).hasClass("note")) return; // the scope note is added by code, not written content
+    if (/^(sources|references)$/.test(currentH2)) {
+      // The sources list is not content, but we keep its URLs for the warnings.
+      const href = $(el).find("a").attr("href");
+      if (href && /^https?:/.test(href)) sourceUrls.push(href);
+      return;
+    }
 
     // Text under a FAQ question is that question's answer.
     const lastFaq = faq[faq.length - 1];
     if (/faq|frequently asked/.test(currentH2) && lastFaq) {
-      lastFaq.answer = tidy(`${lastFaq.answer} ${text}`);
+      lastFaq.answer = tidy(`${lastFaq.answer} ${removeTags(text)}`);
     }
 
-    sentences.push(...splitSentences(text));
+    // The build step wraps each sentence in <span class="s" id="s3">. If the page has no
+    // such spans (a hand-written page), split the paragraph into sentences here instead.
+    const spans = $(el).find("span.s");
+    const pieces = spans.length > 0
+      ? spans.map((j, span) => ({ id: $(span).attr("id"), raw: tidy($(span).text()) })).get()
+      : splitSentences(text).map((raw) => ({ id: null, raw }));
+
+    for (const piece of pieces) {
+      const sentence = makeSentence(piece.id || `s${sentences.length + 1}`, piece.raw);
+      sentences.push(sentence);
+      if (!seenH2) intro.push(sentence);
+    }
   });
+
+  // The facts, by id, so a rule can look up what a sentence cites.
+  const factsById = {};
+  for (const fact of facts) {
+    factsById[fact.id] = { text: fact.fact, type: fact.type, source: fact.source };
+  }
 
   return {
     brand,
@@ -101,32 +130,43 @@ export function readPage(html, brand, question, today = new Date()) {
     h1s,
     h2s,
     headingLevels,
-    intro: introParts.join(" "),
-    text: tidy(root.text()),
     sentences,
+    intro,
+    facts: factsById,
     faq: faq.filter((pair) => pair.answer),
     updatedDate: findUpdatedDate(root),
     schemas,
+    sourceUrls,
+    text: visibleText,
   };
 }
 
-// Runs every rule and returns the report:
-// { score, maxScore, rules: [{ name, lever, weight, pass, earned, reason }], unsourced: [sentences] }
-export function checkPage(html, brand, question, today = new Date()) {
-  const page = readPage(html, brand, question, today);
+// Runs every rule and warning and returns the report:
+// {
+//   score, maxScore,
+//   rules:    [{ name, lever, weight, pass, earned, reason }],
+//   flagged:  [{ id, text, reason }]   sentences that are not supported by what they cite
+//   warnings: [{ name, message }]      advice that does not change the score
+// }
+export function checkPage(html, brand, question, facts = [], today = new Date()) {
+  const page = readPage(html, brand, question, facts, today);
 
   let score = 0;
   let maxScore = 0;
-  let unsourced = [];
+  let flagged = [];
   const results = [];
 
   for (const rule of RULES) {
     const result = rule.check(page);
-    const earned = result.pass ? rule.weight : 0; // a rule gives all its points or none
+
+    // Most rules give all their points or none. A rule can give part marks by returning
+    // `credit`, a number from 0 to 1 (claims_have_sources does this).
+    const credit = result.credit ?? (result.pass ? 1 : 0);
+    const earned = Math.round(rule.weight * credit);
 
     score += earned;
     maxScore += rule.weight;
-    if (result.unsourced) unsourced = result.unsourced;
+    if (result.flagged) flagged = result.flagged;
 
     results.push({
       name: rule.name,
@@ -138,5 +178,11 @@ export function checkPage(html, brand, question, today = new Date()) {
     });
   }
 
-  return { score, maxScore, rules: results, unsourced };
+  const warnings = [];
+  for (const warning of WARNINGS) {
+    const message = warning.check(page);
+    if (message) warnings.push({ name: warning.name, message });
+  }
+
+  return { score, maxScore, rules: results, flagged, warnings };
 }

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "F1",
+    "source": "S1",
+    "type": "product",
+    "fact": "Hilltop Roasters sells the Morning Blend, an espresso blend for home baristas."
+  },
+  {
+    "id": "F2",
+    "source": "S1",
+    "type": "sourcing",
+    "fact": "The Morning Blend is 70% Arabica and 30% Robusta, grown in Chikmagalur at about 1,200 metres."
+  },
+  {
+    "id": "F3",
+    "source": "S2",
+    "type": "price",
+    "fact": "A 250 g bag of the Morning Blend costs Rs. 550."
+  },
+  {
+    "id": "F4",
+    "source": "S1",
+    "type": "product",
+    "fact": "The Morning Blend is a medium-dark roast."
+  },
+  {
+    "id": "F5",
+    "source": "S2",
+    "type": "product",
+    "fact": "Hilltop Roasters suggests 18 g of coffee for a 36 g espresso shot in 28 seconds."
+  },
+  {
+    "id": "F6",
+    "source": "S2",
+    "type": "product",
+    "fact": "Hilltop Roasters grinds the Morning Blend for espresso, moka pot or French press on request."
+  },
+  {
+    "id": "F7",
+    "source": "S1",
+    "type": "company",
+    "fact": "Hilltop Roasters is based in Indore."
+  },
+  {
+    "id": "F8",
+    "source": "S1",
+    "type": "testimonial",
+    "fact": "A customer review says Asha Rao calls the Morning Blend her top choice for home espresso."
+  }
+]

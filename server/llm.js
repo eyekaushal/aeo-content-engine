@@ -2,10 +2,13 @@
 // Every other file calls askLLM(prompt) and gets a JavaScript object back.
 
 // ---- Settings ----
-// Models to try, in order. If the first is busy or over its free limit, the next one is used.
+// Models to try, in order. If one is busy or over its free limit, the next one is used.
+// Each free model has its own daily limit (gemini-2.5-flash: only 20 requests a day),
+// so a longer list means the tool keeps working when one model runs out.
 // Can be replaced with GEMINI_MODEL in .env (one name, or several separated by commas).
-const DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-flash-lite-latest"];
-const LLM_TIMEOUT_MS = 60000; // give up on one model call after 60 seconds
+const DEFAULT_MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3-flash-preview", "gemini-3.5-flash"];
+const LLM_TIMEOUT_MS = 40000; // give up on one model call after 40 seconds
+const BUSY_WAIT_MS = 2500; // if a model says it is busy, wait this long and try it once more
 const TEMPERATURE = 0.2; // low = stick to the facts, less "creative"
 const THINKING_BUDGET = 1024; // how much the model may "think" before answering; small = faster (tested: ~8s instead of ~30s)
 
@@ -62,7 +65,7 @@ function parseJson(text) {
 
 // Asks the AI a question and returns its answer as an object.
 // - tries each model in the list until one answers
-// - if the answer is not valid JSON, asks the same model one more time
+// - if the answer is not valid JSON, or the model says it is busy, asks the same model one more time
 // Throws an Error with a plain message if nothing works.
 export async function askLLM(prompt) {
   if (!process.env.GEMINI_API_KEY) {
@@ -77,6 +80,7 @@ export async function askLLM(prompt) {
         const text = await callModel(model, prompt);
         const result = parseJson(text);
         if (result) {
+          console.log(`AI answered using ${model}`); // shows in the server log which model was used
           return result;
         }
         lastProblem = "The AI model answered in a broken format.";
@@ -90,6 +94,12 @@ export async function askLLM(prompt) {
           lastProblem = "The AI model took too long to answer.";
         } else {
           lastProblem = `The AI model returned an error: ${err.message}`;
+        }
+        console.log(`${model} failed: ${lastProblem}`);
+        // "Busy" is usually over in a few seconds, so give the same model one more chance.
+        if (err.status === 503 && attempt === 1) {
+          await new Promise((resolve) => setTimeout(resolve, BUSY_WAIT_MS));
+          continue;
         }
         break; // this model failed; move on to the next model
       }

@@ -73,20 +73,53 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Input checks and size limits (10 bad-input cases tested, each gives a plain message)
 - [x] Simple request limit (60 calls per visitor per 10 minutes)
 - [x] Full run works end to end from the command line (about 20 seconds)
-- [ ] 💾 Commit: "Add API routes"
+- [x] 💾 Commit: "Add API routes"
 
 ## Block 7 — Frontend (React + Vite)
 
-- [ ] Form, pre-filled with the Siolim example
-- [ ] Progress strip for the five steps, with error state
-- [ ] Left: Preview / HTML / Markdown / JSON-LD tabs
-- [ ] Right: score, rule rows, unsourced claims, sources fetched
-- [ ] Unsourced sentences highlighted in the preview
-- [ ] Copy and Download buttons (HTML, Markdown, report)
-- [ ] Re-check button
-- [ ] Looks fine on a phone
-- [ ] `build` script added; Express serves the built frontend (`npm run build` then `npm start`)
+- [x] Form, pre-filled with the Siolim example
+- [x] Progress strip for the five steps, with error state
+- [x] Left: Preview / HTML / Markdown / JSON-LD tabs
+- [x] Right: score, rule rows, unsourced claims, missing info, sources fetched, facts the code refused
+- [x] Unsourced sentences highlighted in the preview
+- [x] Copy and Download buttons (HTML, Markdown, report)
+- [x] Re-check button
+- [x] Looks fine on a phone (390 px wide, no sideways scroll)
+- [x] `build` script added; Express serves the built frontend (`npm run build` then `npm start`)
+- [x] Tested in a real browser (headless Chrome): full run, tabs, copy, downloads, re-check, bad URL, phone width
+- [ ] Kaushal tries it in his own browser
 - [ ] 💾 Commit: "Add frontend"
+
+## Block 7b — Checker rebuild (after Kaushal found every page scored 100)
+
+- [x] Facts get an id (`F1`…) and a type; slogans dropped; testimonials restricted
+- [x] Extract step: code also drops a fact when most of its words are not on the source page
+- [x] Writer cites fact ids; build step turns them into `[S1]` source links
+- [x] `claims_have_sources` now verifies each sentence against the fact it cites (numbers, names, word overlap, strengthening words, reviews) and gives part marks
+- [x] `answer_first` stricter: first sentence, question words (brand words do not count), no customer review
+- [x] `no_vague_claims`: longer hype list, whole-word matching, body text only
+- [x] Warnings that do not change the score: one-sided sources, too many reviews, repeated sentences
+- [x] Tests: honest page 100, tidy-but-dishonest page 59, broken page 0
+- [x] UI shows warnings, each unsupported claim with its reason, and facts by type
+- [x] AI model list lengthened and a busy model is retried once (found: `gemini-2.5-flash` allows 20 requests a day)
+- [x] `answer_first` fix: "best" is no longer a required word; words inside the brand name do not count; the reason lists the matched words
+- [x] Comparison question from one website: writer scopes the answer and title; code adds a scope note; `title_overclaims` warning
+- [x] Self-claims ("first", "ethically", "traceable") must be attributed; checker flags them when stated as plain fact
+- [x] Tests include the exact "Best roaster in India" case
+- [x] Stress test by Kaushal: "best protein powder in india" with coffee pages scored 100. Fixed with a coverage gate before Write (topic words only), a negation check in `answer_first`, and an `uncovered_topic` warning
+- [x] Tests now 29; the protein-powder case confirmed in the real app (stops after Extract, no page)
+- [x] Second-brand test by Kaushal (Odika, a JavaScript storefront): the tool could not read the pages. Fixed with three fetch layers: embedded data, headless browser, paste box
+- [x] Tested on Odika: home, category and product pages are read; "Chemical-free lip balm for dry lips" gives a page scored 80 with a warning that the sources never mention "chemical-free"
+- [x] Paste box tested in the browser: unreadable URL → box opens → pasted text → page generated, source marked "text pasted by you"
+- [x] Tests now 35
+- [x] Third-brand test by Kaushal (a physiotherapy clinic): "Dr." split sentences in two and caused 9 false "unsupported" flags; a brand name containing "Best" failed the hype rule; a slow home page timed out at 10 s. Fixed: short forms in the splitter (and the initials rule, which had never worked), brand name removed before the hype check, 25 s timeout with one retry
+- [x] Clinic re-run with the short brand name: all 3 pages read, score 98, fees/address/phone listed as missing. Tests now 38
+- [ ] Headless browser on Render's free tier: not yet tested (Block 8)
+- [ ] More brands and site types (WordPress, Hindi, SaaS, one-page site)
+- [ ] Decide: keep weights from `RESEARCH.md`, or move points to the content rules
+- [ ] Decide: add Groq as a second free AI provider
+- [ ] Kaushal re-tests in his own browser
+- [ ] 💾 Commit: "Add frontend and rebuild checker"
 
 ## Block 8 — Deploy
 
