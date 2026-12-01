@@ -65,14 +65,14 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] `npm test` passes (9 tests)
 - [x] Rehearsed by Claude: changed a threshold, the hype list, switched a rule off, added a new rule; then restored
 - [ ] Kaushal practises the same changes himself (also in Block 12)
-- [ ] 💾 Commit: "Add checker and rules"
+- [x] 💾 Commit: "Add checker and rules"
 
 ## Block 6 — API
 
-- [ ] Routes: `/api/fetch`, `/api/extract`, `/api/write`, `/api/build`, `/api/check`
-- [ ] Input checks and size limits
-- [ ] Simple request limit
-- [ ] Full run works end to end from the command line
+- [x] Routes: `/api/fetch`, `/api/extract`, `/api/write`, `/api/build`, `/api/check`
+- [x] Input checks and size limits (10 bad-input cases tested, each gives a plain message)
+- [x] Simple request limit (60 calls per visitor per 10 minutes)
+- [x] Full run works end to end from the command line (about 20 seconds)
 - [ ] 💾 Commit: "Add API routes"
 
 ## Block 7 — Frontend (React + Vite)
