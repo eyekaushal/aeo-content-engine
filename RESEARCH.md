@@ -2,13 +2,23 @@
 
 **Brand:** Siolim Speciality Coffee Roasters ([siolim.coffee](https://www.siolim.coffee/)), Indore · **Researched:** Dec 2026
 
-## 1. How engines pick sources today
+## 1. How AI answer engines pick sources today
 
-1. **Retrieve.** The engine searches its index. Google AI Overviews/AI Mode run a "query fan-out" of related sub-searches ([Google](https://developers.google.com/search/docs/appearance/ai-features)) and sit on Google's core ranking systems ([Google AI guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)). ChatGPT search uses OAI-SearchBot; blocked sites aren't shown in answers ([OpenAI](https://developers.openai.com/api/docs/bots)). Perplexity uses PerplexityBot ([Perplexity](https://docs.perplexity.ai/docs/perplexitybot)).
-2. **Select.** An LLM reads the retrieved passages and decides what to quote. **Where a page sits in the retrieved list matters most**: moving a document to position 1 in the LLM's context gave +2.77 rank (retail), while the best content edit gave +0.36 ([C-SEO Bench, NeurIPS 2025](https://arxiv.org/abs/2506.11097)).
-3. **Answer + cite.** Output is non-deterministic. *My test:* the same ChatGPT prompt, run 3×, mentioned Siolim once (run 2, side list). So the audit records a **rate over runs**, not yes/no.
+When someone asks ChatGPT, Perplexity or Google's AI a question, three things happen:
 
-**Takeaway:** on-page writing helps engines *use* a page once retrieved; it can't replace being retrievable and trusted. Two things sit outside any single page and are handled in `AUDIT.md`, not the checker: **crawl access** (Strong — OpenAI, Perplexity and Google docs above) and **earned third-party mentions** (Medium — AI search shows a "systematic and overwhelming bias towards Earned media" and a big-brand bias that niche players must overcome, [Chen et al. 2025](https://arxiv.org/abs/2509.08919)). For a small roaster like Siolim, the second is likely the biggest gap.
+**Step 1: The engine searches the web.**
+It doesn't answer from memory alone. It runs web searches first, often several related ones: Google calls this "query fan-out" ([Google](https://developers.google.com/search/docs/appearance/ai-features)) and builds it on its normal search ranking ([Google AI guide](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide)). Each engine uses its own crawler: ChatGPT uses OAI-SearchBot, and sites that block it don't appear in ChatGPT's answers ([OpenAI](https://developers.openai.com/api/docs/bots)); Perplexity uses PerplexityBot ([Perplexity](https://docs.perplexity.ai/docs/perplexitybot)).
+
+**Step 2: It picks which pages to quote.**
+An AI model reads the pages it found and chooses the passages it trusts. **The biggest factor is how high a page ranks in those search results.** In one benchmark, moving a page to the top of the search results lifted its position in the AI's answer about 8 times more than the best rewrite of the page's text did ([C-SEO Bench, NeurIPS 2025](https://arxiv.org/abs/2506.11097)).
+
+**Step 3: It writes the answer and names its sources.**
+The answer changes every time. *My own test:* I asked ChatGPT the same question 3 times, and Siolim was mentioned only once. That's why my audit counts how often a brand appears across several runs, not just yes or no.
+
+**What this means for Siolim:** a well-written page helps once an engine *finds* it, but it can't make the engine find it. Two things matter before any page is read, so I cover them in `AUDIT.md`, not in the page checker:
+
+- **Can the engines' crawlers reach the site?** *(Strong evidence: OpenAI, Perplexity and Google docs above.)* Siolim's robots.txt allows them.
+- **Do other websites mention the brand?** *(Medium evidence.)* AI search strongly prefers third-party sources (reviews, articles, retailers) over a brand's own site, and favours big brands ([Chen et al. 2025](https://arxiv.org/abs/2509.08919)). For a small roaster like Siolim, this is probably the biggest gap.
 
 ## 2. Levers (each one = one checker rule)
 
