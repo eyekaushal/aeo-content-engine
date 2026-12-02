@@ -29,7 +29,9 @@ const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // …per 10 minutes (one full run 
 const app = express();
 
 // On Render the app sits behind a proxy; this makes req.ip the visitor's real address.
-app.set("trust proxy", 1);
+// (Render puts more than one proxy in front of the app; "true" reads the visitor's address
+// from the start of the forwarded list, so each visitor gets their own request limit.)
+app.set("trust proxy", true);
 
 // Lets the server read JSON sent by the frontend. The limit stops huge requests.
 app.use(express.json({ limit: "1mb" }));
@@ -125,14 +127,18 @@ function rateLimit(req, res, next) {
   next();
 }
 
-app.use("/api", rateLimit);
-
 // ---- Routes ----
 
 // Health check: is the server alive, and was the Gemini key found? (Never shows the key.)
+// It must stay ABOVE the request limit below. The hosting service (Render) calls this every
+// few seconds to see that the app is alive. When it was counted against the limit, it was
+// refused after 60 calls, Render thought the app had died, and restarted it.
 app.get("/api/health", (req, res) => {
   res.json({ ok: true, geminiKeyFound: Boolean(process.env.GEMINI_API_KEY) });
 });
+
+// Every route below this line counts against the request limit.
+app.use("/api", rateLimit);
 
 // Step ① FETCH — URLs in, clean text per source out. For a URL the tool cannot read,
 // the user may send the page's text pasted by hand.
