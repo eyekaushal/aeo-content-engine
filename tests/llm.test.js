@@ -3,7 +3,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { retryDelayMs, judgeFailure } from "../server/llm.js";
+import { retryDelayMs, judgeFailure, parseRoute } from "../server/llm.js";
 
 // Builds an error like the ones callModel throws.
 function failure(status, message, name = "Error") {
@@ -54,4 +54,28 @@ test("a refused server address does not rest the model", () => {
 
 test("a model that no longer exists rests for a long time", () => {
   assert.ok(judgeFailure(failure(404, "This model is no longer available.")).restMs >= 3600 * 1000);
+});
+
+test("Groq's wording (\"try again in\") and a daily token limit are understood too", () => {
+  assert.equal(retryDelayMs("Rate limit reached. Please try again in 7.66s."), 7660);
+  const daily = judgeFailure(failure(429, "Rate limit reached on tokens per day (TPD): Limit 200000. Please try again in 2m59.5s."));
+  assert.equal(daily.restMs, 180500);
+  assert.match(daily.why, /daily limit/);
+});
+
+test("a wait time given only in the provider's Retry-After header is used", () => {
+  const err = failure(429, "Rate limit exceeded");
+  err.retryAfterMs = 9000;
+  assert.equal(judgeFailure(err).restMs, 10000);
+});
+
+test("a daily limit with no wait time rests the model for an hour, not a minute", () => {
+  assert.ok(judgeFailure(failure(429, "Rate limit exceeded: free-models-per-day")).restMs >= 3600 * 1000);
+});
+
+test("parseRoute splits provider and model at the first colon only", () => {
+  assert.deepEqual(parseRoute("groq:openai/gpt-oss-120b"), { id: "groq:openai/gpt-oss-120b", provider: "groq", model: "openai/gpt-oss-120b" });
+  assert.equal(parseRoute(" openrouter:google/gemma-4-31b-it:free ").model, "google/gemma-4-31b-it:free");
+  assert.equal(parseRoute("gemini-2.5-flash"), null); // no provider given
+  assert.equal(parseRoute("nobody:some-model"), null); // unknown provider
 });

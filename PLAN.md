@@ -117,7 +117,7 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Headless browser on Render's free tier: works (Odika product page read, about 28 seconds)
 - [ ] More brands and site types (WordPress, Hindi, SaaS, one-page site)
 - [ ] Decide: keep weights from `RESEARCH.md`, or move points to the content rules
-- [ ] Decide: add Groq as a second free AI provider
+- [x] Decided: Groq and OpenRouter added as second and third free AI providers
 - [ ] Kaushal re-tests in his own browser
 - [ ] 💾 Commit: "Add frontend and rebuild checker"
 
@@ -128,7 +128,8 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Live URL opens and a full run works: https://aeo-content-engine.onrender.com (Siolim example, 100/100, about 52 seconds)
 - [x] Live fix: health checks no longer count against the request limit (Render was restarting the app); AI calls refused for "user location" are retried on a new connection
 - [x] AI router in `server/llm.js`: 8 models, each failed model rests for as long as its error says, resting models are skipped, real reasons shown. Tested locally: 3 runs in a row (5–8 s each); 2 runs with the out-of-quota models placed first (both finished, 67–72 s). Tests now 45
-- [ ] Router pushed and tested on the live site
+- [x] Router extended to three providers (Gemini, Groq, OpenRouter). Unit tests pass (49); **no real AI call made by Claude — Kaushal tests by hand**
+- [ ] Kaushal: three-provider router tested locally and on the live site (keys added on Render)
 - [ ] Tested live with a question we have never tried
 - [ ] 💾 Commit: "Deploy fixes" (only if needed)
 

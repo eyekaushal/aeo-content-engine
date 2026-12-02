@@ -140,7 +140,7 @@ One page, no login.
 |---|---|---|
 | Language | JavaScript (Node 20, ES modules) | Kaushal must explain every line; no TypeScript |
 | Backend | Express | Small and well known |
-| LLM | Google Gemini API, free tier. A small router in `server/llm.js` holds a list of 8 models, best first (can be overridden in `.env`) | Free, no card. **Each free model has its own limit; the "flash" models allow only 20 requests a day**, and models are often "busy". So the router remembers how long each failed model must rest (Google's error says how long for a used-up limit), skips resting models at once, waits and goes round again when a model will be ready within 15 seconds, and gives up after 85 seconds with a message that says what happened to each model. `/api/health` shows which models are ready |
+| LLM | Three free providers, no card: Google Gemini, Groq and OpenRouter. A small router in `server/llm.js` holds one list of 14 models written as `provider:model`, mixed so that a failure moves to a different company next (can be overridden with `LLM_MODELS` in `.env`). A provider with no key is skipped | **Every free model has small per-minute and daily limits, and one provider's models tend to fail together** (seen live: five Gemini models hit the per-minute limit at once). So the router remembers how long each failed model must rest (the error usually says), skips resting models at once, waits and goes round again when a model will be ready within 20 seconds, and gives up after 85 seconds with a message that says what happened to each model. `/api/health` shows the providers and which models are ready |
 | Page cleaning | cheerio | Strip nav/scripts and read text from fetched HTML |
 | Headless browser | Puppeteer 24 (works on Node 20) | Reads pages that are built by JavaScript. Its Chrome is kept in `.cache/` inside the project (see `.puppeteerrc.cjs`) so Render can find it. Tested on Render's free tier (2 Dec 2026): it works, but one page takes about 30 seconds there, so it is only used for pages with almost no visible text |
 | Frontend | React + Vite, kept small (a few components) | Kaushal's choice; no heavy React |
@@ -220,5 +220,4 @@ On the 30-minute call Kaushal will: walk through the research, run the tool on a
 - Add `audit/audit-raw.pdf` (linked from `AUDIT.md`).
 - Final choice of buyer question for the two pages (suggested: "Best espresso blend for home baristas in India").
 - Jay's email asks for 10 buyer questions; `AUDIT.md` uses 7 and says so. Decide whether to add 3 more before submitting.
-- Decide whether to add a second free AI provider (Groq) as a fallback, because of Gemini's daily limits.
 - Decide whether to keep the rule weights from `RESEARCH.md` or move points from the structure rules to the content rules.

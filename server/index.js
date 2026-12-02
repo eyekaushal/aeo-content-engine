@@ -135,8 +135,8 @@ function rateLimit(req, res, next) {
 // few seconds to see that the app is alive. When it was counted against the limit, it was
 // refused after 60 calls, Render thought the app had died, and restarted it.
 app.get("/api/health", (req, res) => {
-  // "models" shows which AI models are ready and which are resting (and why).
-  res.json({ ok: true, geminiKeyFound: Boolean(process.env.GEMINI_API_KEY), models: modelStatus() });
+  // Also shows which AI providers have a key, and which models are ready or resting (and why).
+  res.json({ ok: true, ...modelStatus() });
 });
 
 // Every route below this line counts against the request limit.
