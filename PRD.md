@@ -140,7 +140,7 @@ One page, no login.
 |---|---|---|
 | Language | JavaScript (Node 20, ES modules) | Kaushal must explain every line; no TypeScript |
 | Backend | Express | Small and well known |
-| LLM | Google Gemini API, free tier. Tries `gemini-2.5-flash`, then `gemini-3.5-flash-lite`, `gemini-3-flash-preview`, `gemini-3.5-flash` (list in `server/llm.js`, can be overridden in `.env`) | Free, no card. **Each free model has its own daily limit; `gemini-2.5-flash` allows only 20 requests a day (10 page runs).** Models are also often "busy". So the tool retries a busy model once and then falls back down the list |
+| LLM | Google Gemini API, free tier. A small router in `server/llm.js` holds a list of 8 models, best first (can be overridden in `.env`) | Free, no card. **Each free model has its own limit; the "flash" models allow only 20 requests a day**, and models are often "busy". So the router remembers how long each failed model must rest (Google's error says how long for a used-up limit), skips resting models at once, waits and goes round again when a model will be ready within 15 seconds, and gives up after 85 seconds with a message that says what happened to each model. `/api/health` shows which models are ready |
 | Page cleaning | cheerio | Strip nav/scripts and read text from fetched HTML |
 | Headless browser | Puppeteer 24 (works on Node 20) | Reads pages that are built by JavaScript. Its Chrome is kept in `.cache/` inside the project (see `.puppeteerrc.cjs`) so Render can find it. Tested on Render's free tier (2 Dec 2026): it works, but one page takes about 30 seconds there, so it is only used for pages with almost no visible text |
 | Frontend | React + Vite, kept small (a few components) | Kaushal's choice; no heavy React |

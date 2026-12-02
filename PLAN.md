@@ -126,6 +126,9 @@ Legend: `[ ]` to do · `[x]` done · 💾 = commit point (Kaushal commits and pu
 - [x] Render web service connected to the GitHub repo
 - [x] Gemini key set as an environment variable on Render
 - [x] Live URL opens and a full run works: https://aeo-content-engine.onrender.com (Siolim example, 100/100, about 52 seconds)
+- [x] Live fix: health checks no longer count against the request limit (Render was restarting the app); AI calls refused for "user location" are retried on a new connection
+- [x] AI router in `server/llm.js`: 8 models, each failed model rests for as long as its error says, resting models are skipped, real reasons shown. Tested locally: 3 runs in a row (5–8 s each); 2 runs with the out-of-quota models placed first (both finished, 67–72 s). Tests now 45
+- [ ] Router pushed and tested on the live site
 - [ ] Tested live with a question we have never tried
 - [ ] 💾 Commit: "Deploy fixes" (only if needed)
 
